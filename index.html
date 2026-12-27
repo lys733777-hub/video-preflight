@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; img-src 'none'; script-src 'sha256-pVzuj4qeLkKCdYgTL/SpgE5l8WwkPuYkh8qEHuvvlgU=' 'sha256-W3v53kwHc7kaBxYemyvV+ibWb5KmiTREhPO5NVSZXSE='; style-src 'sha256-mD8/0GKnMgNMcMFl03IuVVA+/71a20uMUYjR2rmDXbk='">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>帧检 · 视频投稿检查器</title>
+<!-- Video Preflight · AGPL-3.0-or-later · See LICENSE and NOTICE in the source bundle. -->
+<style>/* SPDX-License-Identifier: AGPL-3.0-or-later */
+:root{--ink:#182f2b;--muted:#5d6f69;--line:#e2e7e2;--green:#146555;--dark:#104f46;--paper:#f5f6f2;--orange:#be4d19;--accent:#eef6ef;--mono:"SFMono-Regular",Consolas,monospace;font:15px/1.55 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;font-size:14px;font-weight:550;display:inline-flex;align-items:center;justify-content:center;padding:0;gap:7px;transition:background .14s,color .14s,border-color .14s}
+button:focus-visible{outline:3px solid #eda047;outline-offset:3px}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.58}
+[hidden]{display:none!important}
+.sprite{position:absolute}
+.icon{display:inline-block;flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
+.shell{width:min(1110px,91%);margin:0 auto}
+header{background:#fffefa;border-bottom:1px solid var(--line)}
+.mast,.row,.intro,.actions,.brand,.tools,.local,h2,h2 label,footer,footer span{display:flex;align-items:center}
+.mast,.row,.intro,footer{justify-content:space-between}
+.mast{height:74px}
+.brand{font-weight:750;font-size:23px;letter-spacing:-.7px;gap:10px}
+.brand svg{width:38px;height:38px}
+.brand span{font-family:var(--mono);font-size:12px;letter-spacing:1.45px;font-weight:600;margin-left:3px;color:#41605a}
+.tools{gap:22px}
+.local{color:var(--green);font-size:13px;font-weight:550;gap:6px;padding-right:22px;border-right:1px solid #dbe1dc}
+.local .icon{width:17px}
+.plain{color:#3e554e;padding:8px 0}
+.plain:hover,.textbtn:hover{color:#122e25;text-decoration:underline;text-underline-offset:4px}
+.intro{margin:33px 0 25px;gap:16px;align-items:end}
+h1{font-size:34px;letter-spacing:-1.2px;line-height:1.25;font-weight:720}
+.dot{color:#ed7844;margin-left:3px}
+.intro p{color:var(--muted);font-size:14px;margin-top:9px}
+.actions{gap:10px;flex-shrink:0}
+.light,.primary{border:1px solid #d4dcd5;border-radius:10px;background:white;padding:9px 16px;min-height:41px;box-shadow:0 2px 3px #2e3a3005}
+.light:hover{border-color:#9eb5a9;background:#f1f7f3}
+.primary{background:var(--dark);color:#fff;border-color:transparent}
+.primary:hover{background:var(--green)}
+.workspace{display:grid;grid-template-columns:1.21fr 1fr;gap:24px;align-items:start}
+.card{border:1px solid #dfe5df;border-radius:21px;background:#fff;box-shadow:0 6px 22px #203c2905,0 2px 3px #203c2903;overflow:hidden;min-width:0}
+.editor{padding:25px 29px 26px}
+h2,h2 label{font-size:16px;font-weight:640;gap:8px;line-height:1.4}
+h2 .icon{color:var(--green);width:19px;height:19px}
+.label-row{min-height:25px}
+#sample{padding:3px 10px;color:#705823;background:#fbf3dc;border-radius:7px;font-size:12px;font-weight:550}
+.platforms{display:grid;grid-template-columns:repeat(3,1fr);margin-top:13px;background:#f1f4f1;border-radius:12px;padding:4px;gap:4px}
+.platforms button{gap:9px;height:42px;font-size:15px;border-radius:9px;color:#40534c}
+.platforms .icon{width:20px;height:20px}
+.platforms button:hover{background:#e5ebe5}
+.platforms button[aria-pressed=true]{color:#fff;background:var(--dark);box-shadow:0 2px 4px #18372917}
+.rule{height:1px;background:var(--line);margin:22px 0}
+.group-label{margin-bottom:12px;min-height:24px}
+.textbtn{font-size:13px;color:var(--green);gap:4px;padding:3px 0}
+.textbtn .icon{width:15px;height:15px}
+.cover{display:flex;gap:15px;align-items:center;justify-content:space-between;padding:15px 16px;background:#f8f9f6;border:1px solid #e7ebe5;border-radius:13px}
+.cover+.cover{margin-top:9px}
+.cover-info,.numbers,.num{display:flex;align-items:center}
+.cover-info{gap:11px;flex:none}
+.cover-info b{font-size:14px;font-weight:580;display:block}
+.cover-info small{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.tile{width:41px;height:47px;display:flex;align-items:center;justify-content:center}
+.tile svg{background:#dcece4;display:block;border-radius:5px}
+.numbers{gap:9px;flex:1;justify-content:end;max-width:264px;min-width:0}
+.num,input,textarea{border:1px solid #d5ded8;border-radius:10px;background:white;box-shadow:0 1px 2px #1d3e2404;transition:box-shadow .16s,border-color .16s}
+input,textarea{display:block;width:100%;padding:10px 13px;outline:0;line-height:1.55}
+textarea{resize:vertical;min-height:65px;max-height:230px}
+::placeholder{color:#85938d}
+.num{padding:0 11px;gap:7px;color:var(--muted);font-size:13px;min-width:0}
+.num input{color:var(--ink);font:500 15px var(--mono);min-width:0;width:100%;max-width:65px;height:42px;border:none!important;box-shadow:none!important;padding:0;background:transparent}
+.num i{font-style:normal;font-size:12px;color:#64746d}
+.times{font-size:16px;color:#788a82}
+input[aria-invalid=true],textarea[aria-invalid=true],.num:has([aria-invalid=true]){border-color:#df9e71}
+input:focus,textarea:focus,.num:focus-within{box-shadow:0 0 0 3px #11706017;border-color:#438474}
+#count,#optional,#platformName,.hint{color:var(--muted);font-size:13px}
+#count{font-variant-numeric:tabular-nums}
+.topic-label{margin-top:19px}
+.hint{margin-top:7px;font-size:12.5px}
+.inspector{background:#fff}
+.scenery{position:relative;isolation:isolate;overflow:hidden;background:#e3f0e6;aspect-ratio:500/202;width:100%;min-height:158px}
+.landscape{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-1}
+.summary{position:absolute;left:6.5%;top:16%;color:#103f38}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#345d50}
+.signal{width:7px;height:7px;display:inline-block;border-radius:50%;background:#238465;box-shadow:0 0 0 4px #2582671a}
+.summary h2{font-size:clamp(23px,2.42vw,32px);font-weight:720;letter-spacing:-.8px;margin-top:9px}
+.summary p{font-size:14px;margin-top:5px;font-weight:520;color:#385f56}
+.results{padding:24px 27px 21px}
+.results>.row{margin-bottom:16px}
+#platformName{color:#406357;font-size:12px;background:#f1f5f1;padding:3px 9px;border-radius:6px}
+#checks{display:grid;gap:10px}
+.check{border:1px solid var(--line);background:#fcfdfb;border-radius:13px;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:15px;min-height:75px}
+.check .badge{flex-shrink:0;width:23px;height:23px;display:grid;place-items:center;background:#e2f3e8;color:#14724e;border-radius:50%}
+.badge.waiting{background:#e9ece8;color:#49605a}.badge .icon{width:15px;height:15px}
+.check .line{flex:1;display:block}
+.check b{font-size:14px;font-weight:610;display:block}
+.check small{margin-top:4px;color:#586d63;font-size:13px;font-weight:400;display:block;line-height:1.55}
+.check>.icon{align-self:center;color:#86988f;width:16px}
+.check.problem{background:#fff6eb;border-color:#f1d4b5}
+.problem .badge{background:#ffdfbc;color:#a94113}
+.problem b,.problem small{color:#913f14}
+.problem>.icon{color:var(--orange)}
+.check:hover{background:#eff7f1;border-color:#9ebfb1}
+.problem:hover{background:#fff0dd;border-color:#e7a973}
+.disclaimer{border-top:1px solid var(--line);padding-top:15px;margin-top:19px;font-size:12.5px;color:var(--muted);line-height:1.7}
+footer{color:#5c7169;font-size:12px;padding:21px 1px 25px;gap:12px}
+footer span{gap:6px}
+footer .icon{width:15px}
+dialog{max-width:min(92%,475px);padding:26px;border:none;border-radius:19px;color:var(--ink);box-shadow:0 20px 90px #082b2755}
+dialog::backdrop{background:#082b2866;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px}
+dialog h3{font-size:15px;margin:17px 0 3px}
+dialog p{font-size:14px;line-height:1.75;color:#486057}
+dialog .actions{justify-content:flex-end;margin-top:20px}
+#replace p{margin-top:12px}
+#done{margin-top:20px;width:100%}
+@media(max-width:1080px){.shell{width:94%}.workspace{gap:18px}.editor,.results{padding:22px}.cover{padding:14px 12px;gap:10px}.tile{width:34px}.tile svg{max-width:34px}.cover-info{gap:7px}.numbers{gap:6px}.num{padding:0 8px;gap:4px}.num i{display:none}}
+@media(max-width:860px){.shell{width:min(92%,620px)}.workspace{grid-template-columns:1fr}.mast{height:64px}.intro{margin:22px 0 19px;align-items:flex-start;flex-direction:column;gap:14px}.intro p{margin-top:6px}h1{font-size:29px}.summary h2{font-size:30px}.scenery{min-height:0}.num i{display:inline}.num{padding:0 12px}.cover{padding:16px}.light{padding:8px 14px}.editor,.results{padding:23px}.inspector{grid-row:auto}.workspace{gap:16px}footer{flex-wrap:wrap}}
+@media(max-width:540px){.mast{height:59px}.brand{font-size:20px;gap:7px}.brand svg{width:33px;height:33px}.brand span{display:none}.tools{gap:12px}.local{padding-right:12px}.intro p{font-size:13px}.editor,.results{padding:18px}.card{border-radius:17px}.rule{margin:18px 0}.platforms button{font-size:14px;gap:6px}.cover{display:block;padding:12px 13px}.cover-info{gap:10px}.tile{width:23px;height:28px}.tile svg{max-height:27px;max-width:23px}.cover-info div{display:flex;align-items:center;gap:9px}.numbers{margin-top:9px;max-width:none;gap:10px}.num{flex:1;justify-content:space-between;padding:0 10px}.num input{max-width:none}.summary{top:12%}.summary h2{font-size:clamp(19px,5.8vw,27px);margin-top:3px}.summary p,.eyebrow{font-size:12px}.check{padding:12px;gap:9px}.hint{font-size:12px}.summary p{margin-top:2px}.textbtn{font-size:12px}.check small{font-size:12.5px}.check .badge{height:21px;width:21px}.platforms .icon{width:17px}.group-label{margin-bottom:10px}.topic-label{margin-top:16px}footer{font-size:11.5px}input,textarea,.num input{font-size:16px}}
+@media(max-width:365px){.num i{display:none}.editor,.results{padding:14px}.summary h2{font-size:18px}.local{font-size:12px}.platforms button{gap:4px;font-size:13px}.cover-info small{font-size:11px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="sprite">
+<defs>
+<symbol id="i-logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#104f46"/><path d="M9 16v-5h6m10 0h6v5m0 8v5h-6m-10 0H9v-5" stroke="#eff8df" stroke-width="2.2" stroke-linecap="round" fill="none"/><path fill="#fbd38b" d="M17 14.5a.9.9 0 0 0-1.4.8v9.4a.9.9 0 0 0 1.4.8l8-4.7q1-.8 0-1.6Z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.1.6-1.5 1.1-1.5 2.1m0 3v.2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4q.3 8 8 8-7.7.3-8 8-.3-7.7-8-8 7.7 0 8-8ZM19 2v6m-3-3h6M19 17v4m-2-2h4"/></symbol>
+<symbol id="i-erase" viewBox="0 0 24 24"><path d="m4 17-1.1-1a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8Zm3.5-8.5 8 8M10 21h12"/></symbol>
+<symbol id="i-channels" viewBox="0 0 24 24"><path stroke-width="2.8" d="M12 12c3-7 6-7 8-4 3 4-1 10-4 12-1.5 1-4-3-4-8S9 2 6 4C2 7 1 16 5 17c3 1 5-1 7-5Z"/></symbol>
+<symbol id="i-bilibili" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="15" rx="4" stroke-width="2.2"/><path d="m7 2 4 4m2 0 4-4M8 12v3m8-3v3" stroke-width="2.3"/></symbol>
+<symbol id="i-douyin" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M14 2h3.2c.35 3.03 1.8 4.57 4.8 4.98v3.6c-1.95.02-3.32-.61-4.8-1.55v6.23a7 7 0 1 1-7-7.02v3.86a3.32 3.32 0 1 0 3.28 3.2V2Z"/></symbol>
+<symbol id="i-frame" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 5-4 3 3 5-6 5 6"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M4 8V4h16v4M12 4v16m-4 0h8"/></symbol>
+<symbol id="i-tags" viewBox="0 0 24 24"><path d="m10 3-4 18M18 3l-4 18M4 8h17M3 16h17"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" stroke-width="2.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 5v9m0 4v.4" stroke-width="2.6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-checks" viewBox="0 0 24 24"><path d="m3 7 2 2 4-4m-6 11 2 2 4-4M13 7h8m-8 9h8"/></symbol>
+</defs></svg>
+<header><div class="shell mast">
+  <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>帧检<span>VIDEO PREFLIGHT</span></div>
+  <div class="tools"><span class="local"><i data-icon="lock"></i>本地离线</span><button id="help" class="plain"><i data-icon="help"></i>使用与许可</button></div>
+</div></header>
+<main class="shell">
+  <section class="intro">
+    <div><h1>视频投稿检查<span class="dot" aria-hidden="true">.</span></h1><p>输入封面尺寸、标题和话题，实时查看需要调整的地方。</p></div>
+    <div class="actions"><button class="light" id="example"><i data-icon="spark"></i>载入示例</button><button class="light" id="clear"><i data-icon="erase"></i>清空</button></div>
+  </section>
+  <div class="workspace">
+  <section class="card editor" aria-label="投稿信息">
+   <div class="row label-row"><h2>投稿平台</h2><span id="sample">示例数据</span></div>
+   <div class="platforms" role="group" aria-label="投稿平台">
+    <button data-id="channels" aria-pressed="true"><i data-icon="channels"></i>视频号</button>
+    <button data-id="bilibili" aria-pressed="false"><i data-icon="bilibili"></i>B 站</button>
+    <button data-id="douyin" aria-pressed="false"><i data-icon="douyin"></i>抖音</button>
+   </div>
+   <div class="rule"></div>
+   <div class="row group-label"><h2><i data-icon="frame"></i>封面尺寸</h2><button class="textbtn" id="presets">填入建议尺寸<i data-icon="arrow"></i></button></div>
+   <div id="covers"></div>
+   <div class="rule"></div>
+   <div class="row group-label"><h2><label for="title"><i data-icon="text"></i><span id="title-label">短标题</span></label></h2><output id="count" for="title"></output></div>
+   <input id="title" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="1000" aria-describedby="titleHint" placeholder="输入投稿标题">
+   <p class="hint" id="titleHint"></p>
+   <div class="row group-label topic-label"><h2><label for="tags"><i data-icon="tags"></i>话题</label></h2><span id="optional"></span></div>
+   <textarea id="tags" rows="2" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="4000" aria-describedby="tagsHint" placeholder="例如　山野，徒步，日落"></textarea>
+   <p class="hint" id="tagsHint">用逗号或换行分隔，不需要输入 # 号。</p>
+  </section>
+  <aside class="card inspector">
+    <div class="scenery">
+      <svg class="landscape" viewBox="0 0 500 202" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2=".18" y2="1"><stop stop-color="#e8f4e9"/><stop offset=".64" stop-color="#ffebc9"/><stop offset="1" stop-color="#ffc17a"/></linearGradient>
+ <linearGradient id="lake" x1="0" x2=".2" y1="0" y2="1"><stop stop-color="#aecac1"/><stop offset=".45" stop-color="#80b9b1"/><stop offset="1" stop-color="#3a8281"/></linearGradient>
+ <linearGradient id="lit" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#e4f1e9"/><stop offset=".31" stop-color="#e4f1e9" stop-opacity=".93"/><stop offset=".57" stop-color="#e4f1e9" stop-opacity="0"/></linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb151"/><stop offset="1" stop-color="#ff7545"/></linearGradient>
+ <path id="pine" d="M0 0-3 9-1 8-5 15-2 14-7 22-3 20-9 29-4 27-10 36-2 34-1 41H1L2 34 10 36 5 27 8 29 3 20 7 22 2 14 5 15 1 8 3 9Z"/>
+ <g id="grove"><use href="#pine" transform="translate(0 11) scale(.72)"/><use href="#pine" x="8"/><use href="#pine" transform="translate(17 16) scale(.69)"/><use href="#pine" transform="translate(23 7) scale(.83)"/><use href="#pine" transform="translate(31 22) scale(.53)"/></g>
+ <path id="gull" d="M-8 0q6-1 8 3Q2-1 8 0 3 1 0 5-4 1-8 0"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h500v202H0z"/>
+<circle cx="357" cy="76" r="54" fill="#fff4d6" opacity=".68"/>
+<circle cx="357" cy="76" r="37" fill="url(#sun)"/>
+<g fill="#fffbec" opacity=".95"><path d="M228 75h141l-36-3q-5-6-17-4c-10-10-24-8-30 0q-17-3-25 4z"/><path d="M410 28q9-8 18-4 14-13 28-1 10-2 15 4l30 2H387z"/><path d="M325 87h76l-10-3-21 1-17-2z"/></g>
+<g fill="#1d5553"><use href="#gull" transform="translate(278 38) rotate(-8)"/><use href="#gull" transform="translate(302 28) scale(.7) rotate(12)"/><use href="#gull" transform="translate(292 50) scale(.45)"/></g>
+<path fill="#a2bcb4" d="m0 101 84-18 31 6 56-15 45 11 14-5 31 7 19-13 23 21 13-10 22 10 17 10 36-14 20-1 22-19 28 11 39-12v68H0Z"/>
+<path fill="#75a39e" d="m148 134 54-29 24-5 44-16 23 19 14 3 9 8 39-18 6-6 12-2 15-17 9-1 15-22 8 9 7-4 25 23 37 6 11 26v27Z"/>
+<path fill="#ffedd3" d="m329 108 26-12 6-6 12-2 15-17 9-1 15-22 8 9 7-4 25 23-19-9-7-6-1 7-13-10-11 21-2-5-11 1-14 19-9-1-4 8-4-2Z"/>
+<path fill="#4c8583" d="m336 128 51-23 20-17 24-6 18-18 15 5 15-21 21 4v83H318zM91 129l100-65 33 24 17-3 26 11 4-2 28 22 28 13Z"/>
+<path fill="#336d6d" d="M500 80 462 84l-41 21-29 7-12 7-39 12h159zM0 140l133-57 58 24 52 2 23 11 38 12H0Z"/>
+<path fill="url(#lake)" d="M0 130h500v72H0z"/>
+<path fill="#ffe3b6" d="M319 130h69l-40 3 34 2-37 1-15-1 18-2zm20 8h34l-16 2zm-20 4 43 1-11 1zm19 7h28l-20 2zm10 7 16 1-32 1z"/>
+<path fill="none" stroke="#e3f7df" stroke-linecap="round" opacity=".7" d="M250 140h36m10 8h30m56-9h46m-62 24h38m-153-4h58m-101 16h89m22 6h42m36-31h30"/>
+<g fill="#155456">
+ <use href="#grove" transform="translate(428 103) scale(.6)"/><use href="#grove" transform="translate(444 83) scale(.95)"/><use href="#grove" transform="translate(464 65) scale(1.45)"/>
+ <path d="M500 93 464 110l-23 9-45 13-19 3 53 4 70-2z"/>
+ <path d="M0 122 145 109l47 7 15 10 45 7 33 8-48 4L0 157z"/>
+ <use href="#grove" transform="translate(182 99) scale(.86)"/><use href="#grove" transform="translate(208 113) scale(.53)"/>
+</g>
+<g fill="#123f42"><path d="M500 112 483 126l-44 15-17 12-36 8 31 1-27 10-70 11-75 10-69-12-75-37-101 4v54h500Z"/>
+ <use href="#grove" transform="translate(461 92) scale(1.22)"/><use href="#grove" transform="translate(428 125) scale(.75)"/>
+</g>
+<g transform="translate(322 158)"><path fill="#6b4835" d="m-15 0 11 2h10l10-2-3 4H-9Z"/><path d="m-7-2 2-5q4-2 6 0l2 8h-10" fill="#ef752f"/><circle cx="-3" cy="-9" r="2.7" fill="#243e3c"/><path stroke="#593932" stroke-width="1.3" d="M-10-5 6 6"/><path d="M-12 6h29M-3 8h12" stroke="#dceadb" opacity=".7"/></g>
+<path fill="url(#lit)" d="M0 0h500v202H0z"/>
+<g fill="#1f5755"><path d="M0 172q67 33 134 11l26-4 43-10 58 3-39 5-81 25H0Z"/><use href="#grove" transform="translate(183 149) scale(.61)"/><use href="#grove" transform="translate(204 155) scale(.42)"/></g>
+<g fill="#0b393b"><path d="M500 151 466 162l-30 16-65 12-34 12h163zM0 183 72 195l46-2 83-12 54 8 30 13H0Z"/><use href="#grove" transform="translate(464 88) scale(2.1)"/><use href="#grove" transform="translate(429 124) scale(1.5)"/><use href="#grove" transform="translate(400 156) scale(.94)"/><use href="#grove" transform="translate(144 150) scale(1.13)"/><use href="#grove" transform="translate(175 141) scale(1.25)"/><use href="#grove" transform="translate(212 168) scale(.64)"/></g>
+</svg>
+
+      <div class="summary" role="status" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow"><span class="signal"></span>实时检查</div>
+        <h2 id="status"></h2><p id="progress"></p>
+      </div>
+    </div>
+    <div class="results">
+      <div class="row"><h2><i data-icon="checks"></i>检查明细</h2><span id="platformName"></span></div>
+      <div id="checks"></div>
+      <p class="disclaimer">点击检查项可定位到对应输入框。结果仅供投稿前参考，实际要求以平台为准。</p>
+    </div>
+  </aside>
+  </div>
+</main>
+<footer class="shell"><span><i data-icon="lock"></i>只在本页处理，工具不上传、不保存输入。</span><span>v0.1.0　·　AGPL-3.0-or-later</span></footer>
+<dialog id="info" aria-labelledby="about"><div class="row"><h2 id="about">使用与许可</h2><button class="plain" aria-label="关闭" id="close"><i data-icon="x"></i></button></div>
+<h3>1　选平台，填尺寸</h3><p>按实际图片填写宽和高，单位为像素。建议值只会填数字，不会裁剪图片。工具不读取文件，也无法确认实际文件尺寸。</p>
+<h3>2　检查文案</h3><p>每个平台使用独立的临时输入。用逗号或换行分隔话题，点检查项可定位输入。切换平台不丢失本页修改。“载入示例”仅替换当前平台，“清空”会清除全部平台的输入。</p>
+<h3>3　了解规则边界</h3><p>本版按创作经验检查视频号单封面、B 站双封面和抖音横竖封面。规则整理于 2026 年 12 月 27 日，未经各平台实时核验。不检查文件内容、账号或审核结果。</p>
+<h3>隐私说明</h3><p>无需登录。页面不提交数据，刷新后恢复虚构示例。请勿输入私人资料。设备输入法、浏览器扩展或系统同步服务由你所用的环境管理。</p>
+<h3>版权与许可</h3><p>© 2026 Video Preflight contributors。上游署名见源码包中的 NOTICE。本软件不提供担保。你可以按 GNU AGPL 第 3 版或更高版本的条款修改和再分发。用文本编辑器打开源码包根目录中的 LICENSE 即可查看许可全文。</p>
+<button class="primary" id="done">知道了</button></dialog>
+<dialog id="replace" aria-labelledby="replace-heading"><h2 id="replace-heading">替换当前输入？</h2><p>此平台的尺寸和文案将换成示例，其他平台不受影响。</p><div class="actions"><button class="light" id="cancel">取消</button><button class="primary" id="confirm">载入示例</button></div></dialog>
+<noscript>请在浏览器中允许本地 JavaScript 后再打开。</noscript>
+<script>// SPDX-License-Identifier: AGPL-3.0-or-later
+const VideoPreflight = (() => {
+  'use strict';
+
+  const invalidInput = () => new TypeError('请检查平台和输入格式。');
+  const pass = (field, code, message) => ({ field, ok: true, code, message });
+  const fail = (field, code, message) => ({ field, ok: false, code, message });
+
+  function dimension(value) {
+    if (typeof value === 'string' && /^[0-9]+$/.test(value)) value = Number(value);
+    return Number.isInteger(value) && value >= 1 && value <= 32768 ? value : null;
+  }
+
+  function checkCover(platform, index, cover) {
+    const field = index === 0 ? 'cover0' : 'cover1';
+    const width = dimension(cover?.width);
+    const height = dimension(cover?.height);
+    if (width === null || height === null) {
+      return fail(field, 'InvalidDimensions', '宽和高都需填写 1 至 32768 的整数。');
+    }
+
+    if (platform === 'channels') {
+      return width * 4 === height * 3
+        ? pass(field, 'ExactRatio', '封面正好是 3:4。')
+        : fail(field, 'WrongRatio', '请用精确的 3:4 封面，例如 1080 × 1440。');
+    }
+
+    if (platform === 'douyin') {
+      if (index === 0) {
+        return height > width
+          ? pass(field, 'Portrait', '竖图方向正确。')
+          : fail(field, 'NeedPortrait', '第一张请用高度大于宽度的竖图。');
+      }
+      return width > height
+        ? pass(field, 'Landscape', '横图方向正确。')
+        : fail(field, 'NeedLandscape', '第二张请用宽度大于高度的横图。');
+    }
+
+    // Compare the relative error with integer products, including both 3% endpoints.
+    const [x, y] = index === 0 ? [4, 3] : [16, 9];
+    const target = height * x;
+    return 100 * Math.abs(width * y - target) <= 3 * target
+      ? pass(field, 'WithinTolerance', '与 ' + x + ':' + y + ' 的比例偏差不超过 3%。')
+      : fail(field, 'OutsideTolerance', '请调整为 ' + x + ':' + y + '，允许的比例偏差为 3% 以内。');
+  }
+
+  function checkTitle(platform, title) {
+    if (!title.trim()) return fail('title', 'MissingTitle', '请填写标题。');
+    if (platform === 'channels' && /[、，]/.test(title)) {
+      return fail('title', 'TitlePunctuation', '请去掉短标题中的顿号和中文逗号。');
+    }
+    if (platform === 'bilibili' && title.length > 80) {
+      return fail('title', 'LongTitle', '请将标题缩短到 80 个字符以内，部分表情占两位。');
+    }
+    return pass('title', 'ValidTitle', '标题通过本地检查。');
+  }
+
+  function checkTags(platform, tags) {
+    const bilibili = platform === 'bilibili';
+    if (bilibili && (tags.length < 1 || tags.length > 10)) {
+      return fail('tags', 'TagCount', '请填写 1 至 10 个标签。');
+    }
+    if (tags.length > 100) return fail('tags', 'TagCount', '请将话题数量减至 100 个以内。');
+    if (tags.length === 0) return pass('tags', 'OptionalTags', '话题可留空。');
+
+    for (const tag of tags) {
+      if (!tag.trim()) return fail('tags', 'EmptyTag', '请删除空白话题。');
+      if (/[#\r\n]/.test(tag)) return fail('tags', 'TagSymbols', '请去掉话题中的井号和换行。');
+      if (platform === 'channels' && /\s/.test(tag)) {
+        return fail('tags', 'TagSpaces', '请去掉话题中的空白字符。');
+      }
+      if (bilibili && tag !== tag.trim()) {
+        return fail('tags', 'TagPadding', '请去掉标签首尾的空白字符。');
+      }
+      if (bilibili && tag.length > 20) {
+        return fail('tags', 'LongTag', '单个标签请控制在 20 个字符以内，部分表情占两位。');
+      }
+    }
+    if (platform !== 'douyin' && new Set(tags).size !== tags.length) {
+      return fail('tags', 'DuplicateTags', '请删除重复话题。');
+    }
+    return pass('tags', 'ValidTags', '话题通过本地检查。');
+  }
+
+  function check(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw invalidInput();
+    const { platform, title, tags, covers } = input;
+    if (!['channels', 'bilibili', 'douyin'].includes(platform)) throw invalidInput();
+    const slots = platform === 'channels' ? 1 : 2;
+    if (typeof title !== 'string' || !Array.isArray(tags) ||
+        !Array.isArray(covers) || covers.length > slots) throw invalidInput();
+    for (const tag of tags) {
+      if (typeof tag !== 'string') throw invalidInput();
+    }
+    const results = [];
+    for (let index = 0; index < slots; index++) {
+      results.push(checkCover(platform, index, covers[index]));
+    }
+    results.push(checkTitle(platform, title), checkTags(platform, tags));
+    return results;
+  }
+
+  return Object.freeze({ check });
+})();
+
+if (typeof module === 'object' && module !== null && module.exports) {
+  module.exports = VideoPreflight;
+}
+</script>
+<script>// SPDX-License-Identifier: AGPL-3.0-or-later
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  function element(type, cls, text) {
+    const el = document.createElement(type);
+    el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  const ns = 'http://www.w3.org/2000/svg';
+  function graphic(tag, attrs) {
+    const node = document.createElementNS(ns, tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
+    return node;
+  }
+  function icon(name) {
+    const svg = graphic('svg', {class:'icon', 'aria-hidden':'true'});
+    svg.append(graphic('use', {href:'#i-' + name}));
+    return svg;
+  }
+  document.querySelectorAll('[data-icon]').forEach(node => node.replaceWith(icon(node.dataset.icon)));
+  const specs = {
+    channels: {name:'视频号', slots:[['主页和分享', '精确 3:4', 1080,1440]],
+      title:'短标题', tip:'短标题避免使用中文逗号和顿号。', sample:'穿过松林，去湖边看日落'},
+    bilibili: {name:'B 站', slots:[['首页推荐','4:3 · 误差 ≤ 3%',1440,1080],['个人空间','16:9 · 误差 ≤ 3%',1920,1080]],
+      title:'视频标题',tip:'不超过 80 个字符，部分表情按两个字符计算。',sample:'一场日落的时间，穿过湖畔森林'},
+    douyin: {name:'抖音', slots:[['竖版封面','高大于宽',1080,1440],['横版封面','宽大于高',1440,1080]],
+      title:'视频标题',tip:'这里只检查标题是否为空，不判断内容。',sample:'一叶小舟驶进山间的落日'}
+  };
+  const platforms = [...document.querySelectorAll('[data-id]')];
+  let current = 'channels';
+  let buffers = Object.create(null);
+  const preset = spec => spec.slots.map(([, ,w,h]) => ({width:String(w),height:String(h)}));
+  function draft(id, sample) {
+    const spec = specs[id];
+    const covers = preset(spec);
+    if (!sample) for (const c of covers) c.width = c.height = '';
+    else if (id === 'douyin') covers[1] = {width:'1080',height:'1440'};
+    else if (id === 'bilibili') covers[1] = {width:'',height:''};
+    return {covers,title:sample ? spec.sample : '',tags:sample ? '山野，徒步，日落' : '',sample};
+  }
+  function tile(w,h) {
+    const size = Math.min(40/w,46/h);
+    const thumb = graphic('svg',{viewBox:'0 0 40 46',width:Math.round(w*size),height:Math.round(h*size),
+      'aria-hidden':'true', preserveAspectRatio:'xMidYMid slice'});
+    thumb.append(graphic('circle',{cx:27,cy:15,r:6,fill:'#ef9962'}),
+      graphic('path',{d:'M0 30 14 13 24 26 31 20 40 32V46H0Z',fill:'#86b3a3'}),
+      graphic('path',{d:'M0 31 11 24 24 34 40 19V46H0Z',fill:'#377565'}),
+      graphic('path',{d:'M0 39 11 33 23 38 40 31V46H0Z',fill:'#184b41'}));
+    const wrapper = element('span','tile');
+    wrapper.append(thumb);
+    return wrapper;
+  }
+  function renderCover([name, hint, w, h], index) {
+    const box = element('div','cover');
+    const info = element('div','cover-info');
+    const labels = element('div','');
+    labels.append(element('b','', name),element('small','', hint));
+    info.append(tile(w,h), labels);
+    const numbers = element('div','numbers');
+    for (const key of ['width','height']) {
+      const axis = key === 'width' ? '宽' : '高';
+      const label = element('label','num',axis);
+      const input = element('input','');
+      Object.assign(input,{id:key+index, type:'text',inputMode:'numeric',autocomplete:'off',
+        spellcheck:false,placeholder:'—',value:buffers[current].covers[index][key]});
+      input.setAttribute('aria-label',name+'的'+axis+'度，像素');
+      input.setAttribute('aria-describedby','note-cover'+index);
+      function syncDimension() {
+        if (!/^[0-9]{0,10}$/.test(input.value)) input.value = '';
+        buffers[current].covers[index][key] = input.value;
+        changed();
+      }
+      // Only validate an explicit paste in this field. Never request system access.
+      input.addEventListener('paste', event => {
+        event.preventDefault();
+        const text = event.clipboardData?.getData('text/plain');
+        const start = input.selectionStart, end = input.selectionEnd;
+        if (!text || text.length > 10 || /[^0-9]/.test(text) ||
+            input.value.length - (end - start) + text.length > 10) {
+          input.value = '';
+        } else {
+          input.setRangeText(text, start, end, 'end');
+        }
+        syncDimension();
+      });
+      // Prevent a truncated prefix from being interpreted as a valid size.
+      input.addEventListener('beforeinput', event => {
+        if (!event.cancelable || event.data == null || event.isComposing) return;
+        const count = input.value.length - (input.selectionEnd - input.selectionStart);
+        if (/[^0-9]/.test(event.data) || event.data.length + count > 10) {
+          event.preventDefault();
+          input.value = '';
+          syncDimension();
+        }
+      });
+      input.addEventListener('input', syncDimension);
+      label.append(input,element('i','','px'));
+      if (key === 'height') numbers.append(element('span','times','×'));
+      numbers.append(label);
+    }
+    box.append(info,numbers);
+    return box;
+  }
+
+  function show(id) {
+    current = id;
+    const spec = specs[id], data = buffers[id];
+    platforms.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id===id)));
+    $('covers').replaceChildren(...spec.slots.map(renderCover));
+    $('title-label').textContent = spec.title;
+    $('title').value = data.title;
+    $('titleHint').textContent = spec.tip;
+    $('title').setAttribute('aria-describedby','titleHint note-title');
+    $('tags').value = data.tags;
+    $('tags').setAttribute('aria-describedby','tagsHint note-tags');
+    $('optional').textContent = id === 'bilibili' ? '必填 · 1–10 个' : '选填';
+    $('platformName').textContent = spec.name;
+    $('tagsHint').textContent = id === 'bilibili' ? '用逗号或换行分隔，每项最多 20 个字符，不要重复。' : '用逗号或换行分隔，不需要输入 # 号。';
+    update();
+  }
+  function update() {
+    const spec = specs[current], {title,tags,covers,sample} = buffers[current];
+    $('sample').hidden = !sample;
+    $('count').textContent = current === 'bilibili' ? title.length+' / 80' : title.length+' 个字符';
+    const list = tags.trim() ? tags.trim().split(/[,，\n]/).map(x=>x.trim()) : [];
+    const result = VideoPreflight.check({platform:current,title,tags:list,covers});
+    const good = result.filter(x=>x.ok).length;
+    const todo = result.length-good;
+    const empty = !title && !tags && !covers.some(c => c.width || c.height);
+    $('status').textContent = empty ? '等待输入' : (todo ? todo + ' 项待调整' : '全部通过');
+    $('progress').textContent = empty ? '填写后自动检查' : '已通过 '+good+' / '+result.length+' 项';
+    const nodes = result.map(({field, ok, message}) => {
+      const index = field==='cover1' ? 1 : 0;
+      const isCover = field.startsWith('cover');
+      const label = isCover ? (current === 'channels' ? '封面比例' : spec.slots[index][0]) :
+        field === 'title' ? spec.title : '话题';
+      const targets = isCover ? [$('width'+index),$('height'+index)] : [$(field)];
+      for (const target of targets) target.setAttribute('aria-invalid',String(!ok && !empty));
+      const button = element('button','check' + (!ok && !empty ? ' problem' : ''));
+      const badge = element('span','badge');
+      if (empty && !ok) badge.classList.add('waiting');
+      badge.append(icon(ok ? 'ok' : empty ? 'right' : 'warn'));
+      const line = element('span','line');
+      const note = element('small','',message);
+      note.id = 'note-'+field;
+      line.append(element('b','',label),note);
+      button.append(badge,line,icon('right'));
+      button.setAttribute('aria-label',label+'，'+(ok?'通过':empty?'待填写':'待调整')+'。'+message+' 点击定位。');
+      button.addEventListener('click',() => {
+        const target = targets.find(input=>!input.value) || targets[0];
+        target.focus();
+        if (isCover) target.select();
+      });
+      return button;
+    });
+    $('checks').replaceChildren(...nodes);
+  }
+  function changed() {
+    buffers[current].sample = false;
+    update();
+  }
+  function reset(sample) {
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    buffers = Object.create(null);
+    for (const id of Object.keys(specs)) buffers[id] = draft(id,sample);
+    show(current);
+  }
+  platforms.forEach(button=>button.addEventListener('click',()=>show(button.dataset.id)));
+  for (const id of ['title','tags']) $(id).addEventListener('input', () => {
+    buffers[current][id] = $(id).value;
+    changed();
+  });
+  $('clear').addEventListener('click',()=>reset(false));
+  $('presets').addEventListener('click',()=>{
+    buffers[current].covers = preset(specs[current]);
+    buffers[current].sample = false;
+    show(current);
+  });
+  function loadExample() {
+    buffers[current] = draft(current,true);
+    show(current);
+  }
+  $('example').addEventListener('click',()=>{
+    const d = buffers[current];
+    if (!d.sample && (d.title || d.tags || d.covers.some(c=>c.width||c.height))) $('replace').showModal();
+    else loadExample();
+  });
+  $('cancel').addEventListener('click',()=>$('replace').close());
+  $('confirm').addEventListener('click',()=>{ $('replace').close(); loadExample(); });
+  $('help').addEventListener('click',()=>$('info').showModal());
+  for (const id of ['close','done']) $(id).addEventListener('click',()=>$('info').close());
+  for (const event of ['drop','dragover']) document.addEventListener(event, e=>e.preventDefault());
+  window.addEventListener('pagehide',()=>reset(false));
+  window.addEventListener('pageshow',e=>{ if(e.persisted){ current='channels'; reset(true); } });
+  reset(true);
+})();
+</script>
+</body>
+</html>

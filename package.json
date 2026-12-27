@@ -1,0 +1,13 @@
+{
+  "name": "video-preflight-local",
+  "version": "0.1.0",
+  "description": "Offline preflight checks for cover dimensions, titles and tags",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "main": "src/rules.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/rules.test.cjs && node build.mjs --check"
+  }
+}
