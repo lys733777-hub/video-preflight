@@ -4,8 +4,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Derived from local video preflight rules.
 Copyright (C) 2026 Local Publisher contributors
-Original upstream notice retained in LICENSE:
-Copyright (C) 2026 WeSight contributors
 WeSight Chrome, AGPL-3.0-or-later
 https://github.com/freestylefly/wesight-chrome
 
@@ -14,3 +12,13 @@ rules module. Replaced the interface, data model and test fixtures.
 The illustration, page and build script are included in source form.
 No upstream browser integration or bundled third-party runtime is included.
 Distribute the complete source, including this notice and the license.
+
+Original upstream notice (the full license text follows in LICENSE)
+
+WeSight 发布助手浏览器扩展
+Copyright (C) 2026 WeSight contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. See the full text below.
